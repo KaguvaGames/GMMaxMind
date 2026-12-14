@@ -1,0 +1,14 @@
+# build trees
+**/source/out/
+**/source/build/
+output/
+# binaries built by CMake into the extension folder
+source/GMMaxMind_gml/extensions/GMMaxMind/*.pdb
+source/GMMaxMind_gml/extensions/GMMaxMind/*.lib
+source/GMMaxMind_gml/extensions/GMMaxMind/*.exp
+# real MaxMind databases must never be committed (licence); the *Test* ones are fine
+GeoLite2-*.mmdb
+GeoIP2-*.mmdb
+!*-Test.mmdb
+!*-Test-*.mmdb
+.DS_Store

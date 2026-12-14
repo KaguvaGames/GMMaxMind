@@ -1,0 +1,186 @@
+[gml_api]
+module GMMaxMind;
+
+// GMMaxMind: IP geolocation for GameMaker, powered by libmaxminddb (MaxMind's C reader for .mmdb databases, Apache 2.0).
+//
+// Works with every MaxMind DB file: GeoLite2 / GeoIP2 Country, City, ASN, ISP, Anonymous IP... and any other .mmdb.
+// The extension ships no real database: get GeoLite2 (free, needs a MaxMind account and licence key) or GeoIP2 from
+// MaxMind and put the .mmdb in your datafiles (see the README). The demo uses MaxMind's small test databases.
+//
+// Handles: maxmind_open() returns a database handle (an integer > 0) or a negative MaxMindError.
+// Functions that change something return a MaxMindError (Ok = 0). Functions that return text return "" when there
+// is nothing to return: maxmind_last_error_code() then says why (Ok + "" = the field is empty, NotFound = the
+// address is not in the database, InvalidAddress, InvalidHandle...), maxmind_last_error() gives a message.
+// Lookups take IPv4 ("81.2.69.142") or IPv6 ("2001:218::1") text. Host names are refused: no DNS lookups.
+// Every call runs on the calling thread and takes microseconds: there is nothing asynchronous.
+// Off-platform (HTML5) every call returns undefined and does nothing.
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------------------------------------------------
+
+[global, bind = typed_gml]
+enum MaxMindError : int32
+{
+    Ok = 0,
+    InvalidHandle = -1,     // not a handle from maxmind_open, or already closed
+    InvalidArgument = -2,   // empty path / address / field path
+    FileOpenError = -3,     // the file does not exist or cannot be read
+    InvalidDatabase = -4,   // not a MaxMind DB file, or a corrupt one
+    InvalidAddress = -5,    // not an IPv4 / IPv6 address
+    NotFound = -6,          // the address is not in the database (private and reserved ranges, for example)
+    PathNotFound = -7,      // maxmind_get_value: the record has no such field
+    IpVersionMismatch = -8, // an IPv6 address looked up in an IPv4-only database
+    LookupFailed = -9,      // the database is damaged at this record
+    OutOfMemory = -10,
+    TooManyOpen = -11       // more than 64 databases open at once
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Structs
+// ---------------------------------------------------------------------------------------------------------------------
+
+// maxmind_get_metadata(db)
+[global]
+class `[[MaxMindMetadata]]` prototype Object
+{
+    // MaxMindError: Ok, or InvalidHandle (then every other field is empty)
+    [field] property error : int32 { get; set; }
+    // "GeoLite2-City", "GeoIP2-Country", "GeoLite2-ASN"...
+    [field] property database_type : string { get; set; }
+    // 4 or 6 (an IPv6 database also answers IPv4 addresses)
+    [field] property ip_version : int32 { get; set; }
+    // Languages of the names in the records, comma-separated: "de,en,es,fr,ja,pt-BR,ru,zh-CN"
+    [field] property languages : string { get; set; }
+    // English description
+    [field] property description : string { get; set; }
+    // When the database was built, Unix time (seconds since 1970-01-01 UTC)
+    [field] property build_epoch : real { get; set; }
+    [field] property node_count : real { get; set; }
+    [field] property record_size : int32 { get; set; }
+    // "2.0"
+    [field] property binary_format : string { get; set; }
+    // Size of the file in bytes
+    [field] property file_size : real { get; set; }
+}
+
+// maxmind_lookup(db, ip, lang): the common GeoIP2 / GeoLite2 fields, read from any database type.
+// Fields a database does not have stay "" / 0 / false (a Country database has no city, an ASN database only asn_*).
+[global]
+class `[[MaxMindResult]]` prototype Object
+{
+    // MaxMindError: Ok (found), NotFound, InvalidAddress, InvalidHandle, IpVersionMismatch, LookupFailed...
+    [field] property error : int32 { get; set; }
+    // true when the database has a record for the address (error == Ok)
+    [field] property found : bool { get; set; }
+    // The address as given
+    [field] property ip : string { get; set; }
+    // The network the record covers, as CIDR: "81.2.69.142/31", "2001:218::/32"
+    [field] property network : string { get; set; }
+    // continent/code: "EU", "NA", "AS"...
+    [field] property continent_code : string { get; set; }
+    [field] property continent_name : string { get; set; }
+    // country/iso_code (ISO 3166-1 alpha-2): "GB", "US"...
+    [field] property country_iso : string { get; set; }
+    [field] property country_name : string { get; set; }
+    [field] property is_in_european_union : bool { get; set; }
+    // registered_country/iso_code: where the ISP registered the block (may differ from country)
+    [field] property registered_country_iso : string { get; set; }
+    // First (largest) subdivision: state, province, region. subdivisions/0/iso_code: "ENG", "WA"...
+    [field] property subdivision_iso : string { get; set; }
+    [field] property subdivision_name : string { get; set; }
+    [field] property city_name : string { get; set; }
+    [field] property postal_code : string { get; set; }
+    // location/latitude, location/longitude (approximate: see accuracy_radius)
+    [field] property latitude : real { get; set; }
+    [field] property longitude : real { get; set; }
+    // Radius in kilometers around latitude/longitude where the address probably is (0 = unknown)
+    [field] property accuracy_radius : int32 { get; set; }
+    // IANA time zone: "Europe/London"
+    [field] property time_zone : string { get; set; }
+    // autonomous_system_number (ASN / ISP databases), 0 = unknown
+    [field] property asn : real { get; set; }
+    [field] property asn_organization : string { get; set; }
+    // isp / organization (ISP database)
+    [field] property isp : string { get; set; }
+    [field] property organization : string { get; set; }
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Databases
+// ---------------------------------------------------------------------------------------------------------------------
+
+// Opens a .mmdb file (memory-mapped: opening is instant and the file stays shared with the OS cache).
+// Returns a handle (> 0) or a negative MaxMindError (FileOpenError, InvalidDatabase, TooManyOpen...).
+// `path` is a full path: working_directory + "GeoLite2-City.mmdb" for an included file on desktop and iOS. On Android
+// included files live inside the APK: copy the file to game_save_id first (see the README).
+[global, bind = typed_gml]
+function maxmind_open(path : string) : int32;
+
+// Closes a database. Returns Ok or InvalidHandle.
+[global, bind = typed_gml]
+function maxmind_close(db : int32) : int32;
+
+// Closes every open database; also runs by itself when the game ends.
+[global, finish_fn, bind = typed_gml]
+function maxmind_close_all() : unit;
+
+// true while `db` is an open database handle
+[global, bind = typed_gml]
+function maxmind_is_valid(db : int32) : bool;
+
+// How many databases are open
+[global, bind = typed_gml]
+function maxmind_open_count() : int32;
+
+[global, bind = typed_gml, type_hint = `MaxMindMetadata`]
+function maxmind_get_metadata(db : int32) : gmval;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Lookups
+// ---------------------------------------------------------------------------------------------------------------------
+
+// Looks up an address and returns the common fields as a MaxMindResult (always a struct; check .found / .error).
+// `lang`: the language of the names ("en", "de", "es", "fr", "ja", "pt-BR", "ru", "zh-CN"); falls back to English.
+[global, bind = typed_gml, type_hint = `MaxMindResult`]
+function maxmind_lookup(db : int32, ip : string, lang : string) : gmval;
+
+// The whole record of an address as JSON text (every field the database has), for json_parse().
+// "" when not found or on error (see maxmind_last_error_code()).
+[global, bind = typed_gml]
+function maxmind_lookup_json(db : int32, ip : string) : string;
+
+// One field of the record, by path: keys and array indexes separated by "/", e.g. "country/iso_code",
+// "city/names/de", "subdivisions/0/iso_code", "location/latitude", "autonomous_system_number".
+// Text is returned as is, numbers as text ("51.5142"), booleans as "true" / "false", maps and arrays as JSON.
+// "" when missing: maxmind_last_error_code() is then PathNotFound, NotFound or another error.
+[global, bind = typed_gml]
+function maxmind_get_value(db : int32, ip : string, path : string) : string;
+
+// country/iso_code of an address ("GB"), or "" (not found, error, or the database has no country)
+[global, bind = typed_gml]
+function maxmind_country_iso(db : int32, ip : string) : string;
+
+// country/names/<lang> of an address ("United Kingdom"); falls back to English. "" when unknown.
+[global, bind = typed_gml]
+function maxmind_country_name(db : int32, ip : string, lang : string) : string;
+
+// {"ip":"81.2.69.142","country":{"iso_code":"GB","name":"United Kingdom"}} ("country" is left out when unknown)
+[global, bind = typed_gml]
+function maxmind_country_json(db : int32, ip : string, lang : string) : string;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Errors and version
+// ---------------------------------------------------------------------------------------------------------------------
+
+// MaxMindError of the last call (Ok when it worked)
+[global, bind = typed_gml]
+function maxmind_last_error_code() : int32;
+
+// Message of the last call that failed ("" after a call that worked)
+[global, bind = typed_gml]
+function maxmind_last_error() : string;
+
+// "GMMaxMind 1.0.0 (libmaxminddb 1.14.1)"
+[global, bind = typed_gml]
+function maxmind_get_version() : string;
