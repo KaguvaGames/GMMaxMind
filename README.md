@@ -159,6 +159,11 @@ ship. From `source/GMMaxMind_gml/extensions/GMMaxMind/source`:
 | Android | `cmake --preset android-<abi>-release` then `cmake --build --preset android-<abi>-release` (`ANDROID_NDK_HOME` set) | `AndroidSource/libs/<abi>/libGMMaxMind.so` |
 | iOS | `cmake --preset ios-xcframework-native-release` then `cmake --build out/build/ios-xcframework-native-release --target package_ios_xcframework` | `iOSSourceFromMac/GMMaxMind.zip` (xcframework) |
 
+## Support
+
+GMMaxMind is free, also in games that you sell (see the licence). If it helps your game, you can support Kaguva Games
+on Ko-fi: https://ko-fi.com/kaguva. Tips pay for new extensions and test devices. They are never required.
+
 ## Licences
 
 - GMMaxMind: free to use, also in games you sell. Your game's credits must say "Uses GMMaxMind by Kaguva Games". See [LICENSE](LICENSE).
