@@ -7,7 +7,7 @@ files (`.mmdb`: GeoLite2 / GeoIP2 Country, City, ASN, ISP, Anonymous IP...), thr
 - Desktop and mobile: Windows x64, macOS (arm64 + x86_64), Linux x64, Android (arm64-v8a, armeabi-v7a, x86_64), iOS.
 - Typical use: a dedicated server looks up each player's address to show flags, pick a region or fill a lobby.
 - Lookups take about 1-4 microseconds (country only) or 15-70 microseconds (every field), on the calling thread. Android
-  adds GameMaker's own cost per extension call (about 160 microseconds on the emulator, in a debuggable build).
+  adds GameMaker's own cost per extension call (about 125 microseconds on a Pixel 9, in a debuggable build).
   Opening a database is instant: the file is memory-mapped, not read.
 - No database is bundled except MaxMind's tiny **test** databases used by the demo (see
   [Getting a real database](#getting-a-real-database)).
@@ -20,10 +20,13 @@ This extension is not made or endorsed by MaxMind. GeoLite2, GeoIP2 and MaxMind 
 |---|---|---|
 | Windows x64 | yes (VS 2022, /W4) | **passes** (2026-12-12) |
 | macOS universal | yes (Xcode clang) | **passes** on arm64 (2026-12-12) |
-| iOS (xcframework: arm64, simulator arm64 + x86_64) | yes (libmaxminddb inside the .a, checked with `nm`) | not run (needs a device / simulator build) |
-| Android arm64-v8a, armeabi-v7a, x86_64 | yes (NDK r27, 16 KB page aligned) | **passes** on an arm64 Android 15 emulator (2026-12-12); no real phone, other ABIs not run |
+| iOS (xcframework: arm64, simulator arm64 + x86_64) | yes (libmaxminddb inside the .a, checked with `nm`) | **passes** on a real iPhone 13, iOS 27 (2026-12-22) |
+| Android arm64-v8a, armeabi-v7a, x86_64 | yes (NDK r27, 16 KB page aligned) | **passes** on a real Pixel 9, Android 17 (2026-12-22) and an arm64 Android 15 emulator (2026-12-12); armeabi-v7a and x86_64 not run |
 | Linux x64 | yes (clang 14, Ubuntu 22.04 base) | **passes** on Ubuntu 24.04 (2026-12-12) |
 | HTML5 / GX / consoles | no | calls return `undefined` (the wrappers' `extension_exists` guard) |
+
+Never tried: a real GeoLite2 / GeoIP2 database (only MaxMind's test databases), 32-bit ARM and x86_64 Android devices,
+the iOS simulator, Linux on ARM.
 
 ## Quick start
 

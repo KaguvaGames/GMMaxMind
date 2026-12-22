@@ -22,6 +22,7 @@ if (autotest && --autotest_timer <= 0)
     else
     {
         global.mm_autotest_log(autotest_failed == 0 ? "done RESULT=PASS" : $"done RESULT=FAIL ({autotest_failed} failed)");
+        autotest = false;   // game_end() does not close the app on iOS (and not at once on Android): never log the end twice
         game_end();
     }
 }
