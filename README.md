@@ -14,6 +14,19 @@ files (`.mmdb`: GeoLite2 / GeoIP2 Country, City, ASN, ISP, Anonymous IP...), thr
 
 This extension is not made or endorsed by MaxMind. GeoLite2, GeoIP2 and MaxMind are trademarks of MaxMind, Inc.
 
+## When to use it
+
+**A good choice for:**
+
+- Dedicated servers that show a flag or choose a region for each player from their internet address, without asking a web service.
+- Fast lookups: 1 to 4 microseconds for a country, with the database file on your own machine.
+
+**Better with something else:**
+
+- The country of the player's own device: GameMaker's os_get_region gives it with no database.
+- A real position on a map: an internet address only gives a rough area. Use GMLocation, with the player's permission.
+- Projects that can't keep a data file up to date: you need a MaxMind account, and new versions come out every week.
+
 ## Status
 
 | Platform | Built | Autotest (112 checks) |
