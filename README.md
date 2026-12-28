@@ -78,7 +78,7 @@ has no such field) and `maxmind_last_error()` gives a message. Structs carry the
 | `maxmind_lookup(db, ip, lang)` | `MaxMindResult`: `found`, `error`, `ip`, `network` (CIDR), `continent_code/name`, `country_iso/name`, `is_in_european_union`, `registered_country_iso`, `subdivision_iso/name`, `city_name`, `postal_code`, `latitude`, `longitude`, `accuracy_radius` (km), `time_zone`, `asn`, `asn_organization`, `isp`, `organization` |
 | `maxmind_lookup_json(db, ip)` | the whole record as JSON (any database type), for `json_parse()` |
 | `maxmind_get_value(db, ip, path)` | one field by path: `"country/iso_code"`, `"city/names/de"`, `"subdivisions/0/iso_code"`. Text as is, numbers as text, maps / arrays as JSON; `PathNotFound` when missing |
-| `maxmind_country_iso(db, ip)`, `maxmind_country_name(db, ip, lang)`, `maxmind_country_json(db, ip, lang)` | shortcuts (and compatible with GameNetworkingSockets' earlier GMMaxMind) |
+| `maxmind_country_iso(db, ip)`, `maxmind_country_name(db, ip, lang)`, `maxmind_country_json(db, ip, lang)` | shortcuts |
 | `maxmind_last_error_code()`, `maxmind_last_error()` | the last call's `MaxMindError` and message |
 | `maxmind_get_version()` | `"GMMaxMind 1.0.0 (libmaxminddb 1.14.1)"` |
 

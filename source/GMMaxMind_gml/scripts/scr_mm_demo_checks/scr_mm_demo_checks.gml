@@ -77,7 +77,7 @@ function mm_run_checks()
     _eq("[ipv6]:port", maxmind_country_iso(_city, "[2001:218::1]:27015"), "JP");
     _eq("ip with spaces", maxmind_country_iso(_city, "  81.2.69.142 "), "GB");
 
-    // --- compatibility functions (GameNetworkingSockets demos)
+    // --- the shortcuts
     _eq("country_iso", maxmind_country_iso(_city, "81.2.69.142"), "GB");
     _eq("country_name es", maxmind_country_name(_city, "81.2.69.142", "es"), "Reino Unido");
     _eq("country_json", maxmind_country_json(_city, "81.2.69.142", "en"), "{\"ip\":\"81.2.69.142\",\"country\":{\"iso_code\":\"GB\",\"name\":\"United Kingdom\"}}");
