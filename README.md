@@ -177,12 +177,12 @@ ship. From `source/GMMaxMind_gml/extensions/GMMaxMind/source`:
 
 ## Support
 
-GMMaxMind is free, also in games that you sell (see the licence). If it helps your game, you can support Kaguva Games
+GMMaxMind is free, also in games that you sell (see the licence). If it helps your game, you can support Kaguva
 on Ko-fi: https://ko-fi.com/kaguva. Tips pay for new extensions and test devices. They are never required.
 
 ## Licences
 
-- GMMaxMind: free to use, also in games you sell. Your game's credits must say "Uses GMMaxMind by Kaguva Games". See [LICENSE](LICENSE).
+- GMMaxMind: free to use, also in games you sell. Your game's credits must say "Uses GMMaxMind by Kaguva". See [LICENSE](LICENSE).
 - libmaxminddb: Apache License 2.0, (c) MaxMind, Inc. (`third_party/libmaxminddb/LICENSE`, `NOTICE`).
 - MaxMind test databases in `datafiles/`: (c) MaxMind, Inc., MIT or Apache-2.0
   (`datafiles/MaxMind-DB-LICENSE-MIT.txt`).
